@@ -74,3 +74,33 @@ Calls `Lampa.Player.play()` the way the torrent file list does and reads the
 `vlc-x-callback://` URL Lampa navigates to, then checks the artwork in it. Both tests share
 `test/harness.mjs` (static server for the build and the plugins, headless Chrome over the
 DevTools protocol).
+
+## nodmca.js: show cards from CUB's DMCA list
+
+Lampa downloads CUB's DMCA list (`tmdb.cub.best/blocked`, about 250 TMDB ids taken down at
+rights holders' request) at start. The search screen drops those ids from the results of every
+source, TMDB included, although TMDB itself returns them, and opening such a card fails at once
+with "Заблокировано правообладателем". Example: the series «Метод» (2015, `tv/64446`) is first
+in TMDB's `search/tv` for "метод" and still missing from Lampa's search.
+
+The plugin turns `window.lampa_settings.dcma` into a property that always reads "no list" and
+ignores writes, so it works whether the list arrives before or after the plugin loads. The card
+itself then loads normally: CUB's TMDB mirror answers blocked ids with a redirect to
+`api.themoviedb.org`. Search with the TMDB source: the CUB source filters the same ids on its
+server, which a plugin cannot change.
+
+### Install
+
+As above, with `https://ffoxin.github.io/lampa-plugins/nodmca.js`.
+
+### Test
+
+```
+node test/e2e-nodmca.mjs [path to a Lampa build, default ../lampa]
+```
+
+Uses the live DMCA list and TMDB. Without the plugin it checks that TMDB's search returns
+`tv/64446` while the search screen's filter drops it and the card does not open; with the
+plugin, that the filter keeps it, a list written later is ignored, and the card opens. The
+search screen itself is not driven: in headless Chrome it closes as soon as its input loses
+focus, so the test evaluates the same condition `search/results.js` filters by.
