@@ -101,6 +101,8 @@ node test/e2e-nodmca.mjs [path to a Lampa build, default ../lampa]
 
 Uses the live DMCA list and TMDB. Without the plugin it checks that TMDB's search returns
 `tv/64446` while the search screen's filter drops it and the card does not open; with the
-plugin, that the filter keeps it, a list written later is ignored, and the card opens. The
+plugin, that the filter keeps it, a list written later is ignored, and the card opens. It also
+runs the extensions screen's own check: that screen downloads the file and shows "500 / Плагин
+не подтверждён" unless the source contains `Lampa.`; the plugin's self-check log line covers that. The
 search screen itself is not driven: in headless Chrome it closes as soon as its input loses
 focus, so the test evaluates the same condition `search/results.js` filters by.

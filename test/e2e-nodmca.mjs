@@ -7,10 +7,11 @@
 // headless Chrome it closes as soon as its input loses focus); instead the test evaluates the
 // exact condition the screen filters by (search/results.js) next to the TMDB source's results.
 
+import fs from 'node:fs'
 import { launch, report } from './harness.mjs'
 
 const ID = 64446
-const { run, waitFor, check, open, plugin, close, failed } = await launch({ '/nodmca.js': new URL('../nodmca.js', import.meta.url).pathname })
+const { run, waitFor, check, consoleLog, open, plugin, close, failed } = await launch({ '/nodmca.js': new URL('../nodmca.js', import.meta.url).pathname })
 
 // what search/results.js does to every source's results: drop ids on the DMCA list
 const hiddenBySearch = `(Array.isArray(window.lampa_settings.dcma) && !!window.lampa_settings.dcma.find((b) => b.id == ${ID} && b.cat == 'tv'))`
@@ -36,7 +37,12 @@ try {
     check('search screen drops it', await run(hiddenBySearch), true)
     check('card does not open', await opens(), 'error')
 
+    // the extensions screen's own check (interaction/extensions/extension.js): the source must contain "Lampa."
+    check('extensions screen accepts the file', /Lampa\./.test(fs.readFileSync(new URL('../nodmca.js', import.meta.url), 'utf8')), true)
+
     await plugin('/nodmca.js')
+
+    check('self-check logged', consoleLog.some((l) => /NoDMCA\]? DMCA list disabled, tv\/64446 allowed: true/.test(l)), true)
 
     check('list reads as off', await run('window.lampa_settings.dcma'), false)
     check('Utils.dcma says not blocked', await run(`!!Lampa.Utils.dcma('tv', ${ID})`), false)

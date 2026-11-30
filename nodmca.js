@@ -33,5 +33,9 @@
         settings.dcma = false
     }
 
-    console.log('NoDMCA', 'DMCA list disabled')
+    // Self-check in Lampa's console. It also makes the extensions screen accept the plugin: that
+    // screen downloads the file and shows "500 / Плагин не подтверждён" unless it contains "Lampa.".
+    var check = window.Lampa && Lampa.Utils && typeof Lampa.Utils.dcma == 'function' ? !Lampa.Utils.dcma('tv', 64446) : 'n/a'
+
+    console.log('NoDMCA', 'DMCA list disabled, tv/64446 allowed:', check)
 })()
